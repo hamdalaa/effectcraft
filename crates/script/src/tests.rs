@@ -1838,6 +1838,33 @@ fn source_point_conversions_follow_the_layer_transform() {
     assert!(near(&v[2], 100.0) && near(&v[3], 50.0), "{v}");
 }
 
+#[test]
+fn point_conversions_use_the_owning_comps_time_without_reading_the_whole_item() {
+    let mut s = session();
+    let o = ok(
+        &mut s,
+        r#"
+        var c = app.project.items.addComp("Transform", 1920, 1080, 1, 5, 24);
+        var layer = c.layers.addSolid([1, 0, 0], "S", 200, 100, 1);
+        layer.transform.position.setValueAtTime(0, [100, 50]);
+        layer.transform.position.setValueAtTime(1, [400, 300]);
+        c.time = 1;
+        var other = app.project.items.addComp("Active", 640, 480, 1, 5, 24);
+        other.openInViewer();
+        var realQuery = __query, itemReads = 0;
+        __query = function(kind, args) {
+            if (kind === "item") itemReads++;
+            return realQuery(kind, args);
+        };
+        var a = layer.sourcePointToComp([0, 0]);
+        var b = layer.compPointToSource([400, 300]);
+        __query = realQuery;
+        [a[0], a[1], b[0], b[1], itemReads]
+        "#,
+    );
+    assert_eq!(o.result, json!([300, 250, 100, 50, 0]));
+}
+
 /// #1063: a script asks a light's options for After Effects' "ADBE Casts Shadows".
 #[test]
 fn light_options_accept_the_after_effects_casts_shadows_name() {

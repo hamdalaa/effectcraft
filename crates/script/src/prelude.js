@@ -1399,7 +1399,8 @@ AVLayer.prototype.constructor = AVLayer;
   };
   // Source ↔ comp points, through the layer's transform and its parents' at the comp's time (#808).
   function pointIn(layer, p, toComp) {
-    return __get("pointConvert", { comp: layer.__comp, layer: layer.__id, point: [__num(p[0], "point"), __num(p[1], "point")], toComp: toComp, time: layer.containingComp.time });
+    // pointConvert reads the owning comp's time directly, without serializing its layers and selections.
+    return __get("pointConvert", { comp: layer.__comp, layer: layer.__id, point: [__num(p[0], "point"), __num(p[1], "point")], toComp: toComp });
   }
   P.sourcePointToComp = function (p) { return pointIn(this, p, true); };
   P.compPointToSource = function (p) { return pointIn(this, p, false); };
